@@ -16,8 +16,11 @@ export default {
         // app key 中的 US 段会自动解析出 https://us.aptabase.com
         init(APTABASE_APP_KEY)
 
-        // router.go() 在 enhanceApp 之后触发，因此首屏也会被记录
+        // 每次页面加载只记录一次初始落地页，SPA 路由切换不再重复上报。
+        let pageViewSent = false
         router.onAfterRouteChange = (path) => {
+            if (pageViewSent) return
+            pageViewSent = true
             trackEvent('page_view', {
                 path,
                 locale: path.startsWith('/en/') ? 'en' : 'zh',
